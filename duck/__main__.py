@@ -78,7 +78,7 @@ def collectstatic(skip_confirmation, no_async):
     """
     Collect static files from Blueprints' directories.
     """
-    from duck.contrib.storage.backends import StorageBackend, UploadContext
+    from duck.cli.commands.collectstatic import CollectStaticCommand, AsyncCollectStaticCommand
     
     if no_async:
         CollectStaticCommand.main(skip_confirmation)
