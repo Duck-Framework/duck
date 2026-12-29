@@ -789,7 +789,7 @@ def sync_to_async(
     func: Callable[..., T],
     *outer_args,
     **outer_kwargs
-) -> Callable[..., asyncio.Future]:
+) -> Callable:
     """
     High-concurrency async wrapper for synchronous functions.
 
@@ -799,15 +799,19 @@ def sync_to_async(
     - If called inside a transaction context, all sync_to_async calls for that transaction use the same thread.
     - Returns an awaitable Future with the result.
     """
+    from duck.db.hooks import release_on_exit
+    
+    task = release_on_exit(func)
+
     @wraps(func)
     async def wrapper(*args, **kwargs) -> T: 
         context_id = in_transaction_context()
 
         if context_id:
-            return await _TRANSACTION_THREAD_POOL.submit(func, *args, context_id=context_id, **kwargs)
+            return await _TRANSACTION_THREAD_POOL.submit(task, *args, context_id=context_id, **kwargs)
         
         else:
-            return await _TRANSACTION_THREAD_POOL.submit(func, *args, context_id=None, **kwargs) # Using None as context_id will use round-robin for threads
+            return await _TRANSACTION_THREAD_POOL.submit(task, *args, context_id=None, **kwargs) # Using None as context_id will use round-robin for threads
 
     # Return the async wrapper
     return wrapper

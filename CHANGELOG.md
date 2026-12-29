@@ -13,6 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Added `failsafe` argumnt to funcs `static` and `media` of `duck.shortcuts` module.
 
+### Fixed
+
+- `sync_to_async`/`ensure_async` now release idle DB connections after each pool task, preventing PostgreSQL `too many clients already` errors. Connections inside transactions are left open.
+
+### Changed
+
+- `async_view_wrapper` no longer calls `async_close_old_connections` before each request, saving a thread hop.
+
+### Upgrade notes
+
+- Connections now close after each task regardless of `CONN_MAX_AGE`. To keep reusing them, enable Django's pool (`OPTIONS["pool"]`, Django 5.1+, `psycopg[pool]`) or use PgBouncer.
+
 ---
 
 ## [2.5.0] - December 18, 2026
